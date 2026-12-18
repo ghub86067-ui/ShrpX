@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/tokenized/
+checkpoints/
+runs/
+*.bin
+*.pt
+*.safetensors
+.vscode/

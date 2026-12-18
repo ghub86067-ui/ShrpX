@@ -1,0 +1,7 @@
+# torch is installed separately (CPU or CUDA build) - do NOT list it here
+numpy>=1.24
+safetensors>=0.4
+pyyaml>=6.0
+tqdm>=4.66
+regex>=2024.5.4
+pillow>=10.0
