@@ -69,6 +69,9 @@ class BPETokenizer:
 
         merges = []
         while len(merges) < n_merges and heap:
+            if len(heap) > 400000:
+                heap = [(-c, x, y) for (x, y), c in pc.items()]
+                heapq.heapify(heap)
             neg, a, b = heapq.heappop(heap)
             cnt = pc.get((a, b), 0)
             if -neg != cnt or cnt < 2:
