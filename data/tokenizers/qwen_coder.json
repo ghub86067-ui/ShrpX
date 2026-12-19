@@ -1,0 +1,6 @@
+{
+  "vocab_size": 151665,
+  "bos_id": null,
+  "eos_id": 151645,
+  "pad_id": 151643
+}

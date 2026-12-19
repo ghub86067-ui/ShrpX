@@ -1,4 +1,4 @@
-"""NovaCore transformer backbone (modality-agnostic)."""
+"""NovaCore transformer backbone - Qwen-compatible (with biases)."""
 from __future__ import annotations
 
 import torch
@@ -9,7 +9,7 @@ import torch.nn.functional as F
 class RMSNorm(nn.Module):
     def __init__(self, dim, eps=1e-5):
         super().__init__()
-        self.eps = eps
+        self.eps = float(eps)
         self.weight = nn.Parameter(torch.ones(dim))
 
     def forward(self, x):
@@ -18,20 +18,28 @@ class RMSNorm(nn.Module):
 
 
 def precompute_rope(head_dim, max_len, theta=10000.0):
+    """Compute RoPE frequencies - Qwen style: cat(freqs, freqs)."""
     inv_freq = 1.0 / (theta ** (torch.arange(0, head_dim, 2).float() / head_dim))
     t = torch.arange(max_len).float()
     freqs = torch.outer(t, inv_freq)
-    return freqs.cos(), freqs.sin()
+    cos = torch.cat((freqs.cos(), freqs.cos()), dim=-1)
+    sin = torch.cat((freqs.sin(), freqs.sin()), dim=-1)
+    return cos, sin
 
 
-def apply_rope(x, cos, sin, start=0):
-    L = x.size(2)
-    cos = cos[start:start + L].to(x.device, x.dtype)
-    sin = sin[start:start + L].to(x.device, x.dtype)
-    x1, x2 = x[..., 0::2], x[..., 1::2]
-    o1 = x1 * cos - x2 * sin
-    o2 = x2 * cos + x1 * sin
-    return torch.stack((o1, o2), dim=-1).flatten(-2)
+def apply_rotary_pos_emb(q, k, cos, sin, start=0):
+    """Qwen-compatible rotary embedding."""
+    L = q.size(2)
+    cos = cos[start:start + L].to(q.device, q.dtype).unsqueeze(0).unsqueeze(0)
+    sin = sin[start:start + L].to(q.device, q.dtype).unsqueeze(0).unsqueeze(0)
+    
+    def rotate_half(x):
+        x1, x2 = x.chunk(2, dim=-1)
+        return torch.cat((-x2, x1), dim=-1)
+    
+    q_embed = (q * cos) + (rotate_half(q) * sin)
+    k_embed = (k * cos) + (rotate_half(k) * sin)
+    return q_embed, k_embed
 
 
 class MLP(nn.Module):
@@ -52,9 +60,10 @@ class Attention(nn.Module):
         self.n_kv_heads = n_kv_heads
         self.head_dim = head_dim
         self.n_rep = n_heads // n_kv_heads
-        self.wq = nn.Linear(dim, n_heads * head_dim, bias=False)
-        self.wk = nn.Linear(dim, n_kv_heads * head_dim, bias=False)
-        self.wv = nn.Linear(dim, n_kv_heads * head_dim, bias=False)
+        # Qwen uses bias=True for Q, K, V projections
+        self.wq = nn.Linear(dim, n_heads * head_dim, bias=True)
+        self.wk = nn.Linear(dim, n_kv_heads * head_dim, bias=True)
+        self.wv = nn.Linear(dim, n_kv_heads * head_dim, bias=True)
         self.wo = nn.Linear(n_heads * head_dim, dim, bias=False)
 
     def forward(self, x, cos, sin, cache=None, start=0):
@@ -62,8 +71,9 @@ class Attention(nn.Module):
         q = self.wq(x).view(B, L, self.n_heads, self.head_dim).transpose(1, 2)
         k = self.wk(x).view(B, L, self.n_kv_heads, self.head_dim).transpose(1, 2)
         v = self.wv(x).view(B, L, self.n_kv_heads, self.head_dim).transpose(1, 2)
-        q = apply_rope(q, cos, sin, start)
-        k = apply_rope(k, cos, sin, start)
+        
+        q, k = apply_rotary_pos_emb(q, k, cos, sin, start)
+        
         if cache is not None:
             k = torch.cat([cache[0], k], dim=2)
             v = torch.cat([cache[1], v], dim=2)

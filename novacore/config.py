@@ -22,6 +22,18 @@ class ModelConfig:
     tie_embeddings: bool = True
 
     def __post_init__(self) -> None:
+        # Type coercion
+        self.vocab_size = int(self.vocab_size)
+        self.d_model = int(self.d_model)
+        self.n_layers = int(self.n_layers)
+        self.n_heads = int(self.n_heads)
+        self.n_kv_heads = int(self.n_kv_heads)
+        self.max_seq_len = int(self.max_seq_len)
+        self.ffn_hidden = int(self.ffn_hidden)
+        self.dropout = float(self.dropout)
+        self.rope_theta = float(self.rope_theta)
+        self.norm_eps = float(self.norm_eps)
+        
         if self.d_model % self.n_heads != 0:
             raise ValueError("d_model must be divisible by n_heads")
         if self.n_heads % self.n_kv_heads != 0:
