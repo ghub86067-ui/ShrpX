@@ -1,0 +1,19 @@
+name: smoke
+model:
+  vocab_size: 4096
+  d_model: 128
+  n_layers: 2
+  n_heads: 4
+  n_kv_heads: 2
+  max_seq_len: 128
+  ffn_hidden: 384
+train:
+  batch_size: 4
+  grad_accum: 2
+  max_steps: 60
+  device: cpu
+  dtype: float32
+  threads: 4
+  out_dir: checkpoints/smoke
+data:
+  tokenizer_path: data/tokenizers/bpe4k.json
