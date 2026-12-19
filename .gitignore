@@ -1,11 +1,30 @@
+# Virtual environment
 .venv/
+venv/
+
+# Model weights (too large for GitHub)
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Python
 __pycache__/
 *.pyc
-data/raw/
-data/tokenized/
-checkpoints/
-runs/
-*.bin
-*.pt
-*.safetensors
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# IDE
 .vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

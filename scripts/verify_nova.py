@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from novacore.config import NovaConfig
-from novacore.model.model import NovaModel
+from shrpx.config import NovaConfig
+from shrpx.model.model import NovaModel
 
 print("1. Loading Nova Qwen FIRST (to save RAM)...")
 cfg = NovaConfig.load("configs/qwen_coder.yaml")

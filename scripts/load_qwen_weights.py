@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from huggingface_hub import hf_hub_download
 from safetensors import safe_open
 
-from novacore.config import NovaConfig
-from novacore.model.model import NovaModel
+from shrpx.config import NovaConfig
+from shrpx.model.model import NovaModel
 
 
 def main():

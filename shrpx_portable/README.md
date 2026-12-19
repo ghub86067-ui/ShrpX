@@ -30,7 +30,7 @@ Run chat:
 python scripts/chat.py
 
 ## Contents
-- novacore/ - Nova architecture
+- shrpx/ - Nova architecture
 - configs/ - Model configs
 - scripts/ - Utilities + chat
 - checkpoints/nova_qwen/ - Weights (1.54B)

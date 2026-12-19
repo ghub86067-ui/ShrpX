@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from novacore.config import NovaConfig
-from novacore.utils.device import resolve_device, resolve_dtype, set_seed, setup_threads
+from shrpx.config import NovaConfig
+from shrpx.utils.device import resolve_device, resolve_dtype, set_seed, setup_threads
 
 
 def main() -> None:

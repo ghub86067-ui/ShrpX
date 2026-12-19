@@ -8,8 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from transformers import AutoTokenizer
-from novacore.config import NovaConfig
-from novacore.model.model import NovaModel
+from shrpx.config import NovaConfig
+from shrpx.model.model import NovaModel
 
 
 def generate(model, tokenizer, prompt, max_new_tokens=128, temperature=0.7):
