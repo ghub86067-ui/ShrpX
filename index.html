@@ -282,6 +282,10 @@ code, pre, pre * { unicode-bidi: normal !important; direction: ltr !important; }
 .msg{flex-wrap:wrap;}
 .msg-actions{flex-basis:100%;width:100%;padding-inline-start:52px;margin-top:2px;}
 .msg-actions button{padding:2px 10px;font-size:12px;}
+
+/* P1-1: Fix code direction without breaking page RTL */
+pre { unicode-bidi: isolate; direction: ltr; text-align: left; }
+pre code { font-family: 'Fira Code', 'Consolas', monospace; }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 </head>
