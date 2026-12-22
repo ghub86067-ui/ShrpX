@@ -277,6 +277,11 @@ code, pre, pre * { unicode-bidi: normal !important; direction: ltr !important; }
 .msg-actions button:hover { opacity: 1; }
 .msg-actions .regen { color: var(--accent, #646cff); }
 .msg-actions .stop { color: #ff4444; }
+
+/* P1-fix2 css: actions row under bubble */
+.msg{flex-wrap:wrap;}
+.msg-actions{flex-basis:100%;width:100%;padding-inline-start:52px;margin-top:2px;}
+.msg-actions button{padding:2px 10px;font-size:12px;}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 </head>
@@ -649,9 +654,9 @@ if (!window._loadFixed) {
 </script>
 
 <script>
-/* P1-fix: per-message direction + regenerate + ready badge */
+/* P1-fix2: direction + regenerate under bubble + ready badge */
 function firstDir(s){const m=(s||"").match(/[A-Za-z\u0600-\u06FF]/);return (m&&/[A-Za-z]/.test(m[0]))?"ltr":"rtl";}
-window.regenAt=function(idx){const c=activeChat();if(!c)return;const u=c.messages[idx-1];if(!u||u.role!=="user")return;c.messages.splice(idx);saveChats();renderMessages();send(u.content);};
+window.regenAt=function(idx){const c=activeChat();if(!c||idx<0)return;const u=c.messages[idx-1];if(!u||u.role!=="user")return;c.messages.splice(idx);saveChats();renderMessages();send(u.content);};
 (function(){
   const _append=appendMsgEl;
   appendMsgEl=function(m){
@@ -659,14 +664,18 @@ window.regenAt=function(idx){const c=activeChat();if(!c)return;const u=c.message
     const el=$("msgInner").lastElementChild;
     if(!el)return;
     el.dir=firstDir(m.content);
-    if(m.role==="assistant"){
-      const c=activeChat();const idx=c?c.messages.indexOf(m):-1;
-      const bar=document.createElement("div");bar.className="msg-actions";
-      bar.innerHTML='<button class="regen" title="Regenerate">🔄 Regenerate</button>';
-      bar.querySelector("button").onclick=()=>window.regenAt(idx);
-      el.appendChild(bar);
-    }
+    if(m.role!=="assistant")return;
+    if(!m.content||/Warming up/i.test(m.content))return;
+    const c=activeChat();const idx=c?c.messages.indexOf(m):-1;
+    if(idx<0)return;
+    const bar=document.createElement("div");bar.className="msg-actions";
+    bar.innerHTML='<button class="regen" title="Regenerate">🔄 Regenerate</button>';
+    bar.querySelector("button").onclick=()=>window.regenAt(idx);
+    bar.style.display=S.gen?"none":"flex";
+    el.appendChild(bar);
   };
+  const _setGen=setGen;
+  setGen=function(on){_setGen(on);document.querySelectorAll(".msg-actions").forEach(b=>b.style.display=on?"none":"flex");};
   const _send=send;
   send=async function(text){try{return await _send(text);}finally{setStatus("ready");}};
 })();
