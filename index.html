@@ -647,5 +647,29 @@ if (!window._loadFixed) {
   };
 }
 </script>
+
+<script>
+/* P1-fix: per-message direction + regenerate + ready badge */
+function firstDir(s){const m=(s||"").match(/[A-Za-z\u0600-\u06FF]/);return (m&&/[A-Za-z]/.test(m[0]))?"ltr":"rtl";}
+window.regenAt=function(idx){const c=activeChat();if(!c)return;const u=c.messages[idx-1];if(!u||u.role!=="user")return;c.messages.splice(idx);saveChats();renderMessages();send(u.content);};
+(function(){
+  const _append=appendMsgEl;
+  appendMsgEl=function(m){
+    _append(m);
+    const el=$("msgInner").lastElementChild;
+    if(!el)return;
+    el.dir=firstDir(m.content);
+    if(m.role==="assistant"){
+      const c=activeChat();const idx=c?c.messages.indexOf(m):-1;
+      const bar=document.createElement("div");bar.className="msg-actions";
+      bar.innerHTML='<button class="regen" title="Regenerate">🔄 Regenerate</button>';
+      bar.querySelector("button").onclick=()=>window.regenAt(idx);
+      el.appendChild(bar);
+    }
+  };
+  const _send=send;
+  send=async function(text){try{return await _send(text);}finally{setStatus("ready");}};
+})();
+</script>
 </body>
 </html>
