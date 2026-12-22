@@ -246,6 +246,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;b
   .plus-menu{left:16px}
 }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 </head>
 <body data-theme="aurora">
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -551,6 +552,10 @@ $("btnReset").onclick=()=>{S.set={temp:.85,topk:40,max:256,rep:1.15,sys:"You are
 $("btnClearAll").onclick=()=>{if(!confirm("Delete ALL chats? This cannot be undone."))return;S.chats=[];saveChats();newChat(false);toast("🗑️ All chats deleted")};
 /* ---------- init ---------- */
 applyTheme(S.theme);applySettings();refreshPro();renderChips();renderChatList();$("input").focus();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+new MutationObserver(()=>{document.querySelectorAll('pre code:not(.hljs)').forEach(el=>{try{hljs.highlightElement(el)}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
