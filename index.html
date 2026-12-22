@@ -245,6 +245,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;b
   .m-user{max-width:92%}
   .plus-menu{left:16px}
 }
+
+/* Force LTR for code blocks (fix RTL flipping) */
+pre, pre code, pre * { direction: ltr !important; text-align: left !important; unicode-bidi: isolate; }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 </head>
